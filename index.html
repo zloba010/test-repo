@@ -1,1 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KizamiaWebPlayer — демо</title>
+  <link rel="stylesheet" href="player.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="page-header">
+    <h1>Kizamia<span>WebPlayer</span></h1>
+    <p class="page-sub">Демонстрация возможностей плеера: VOD, live-трансляции, сериалы</p>
+  </header>
 
+  <main class="page-main">
+    <!-- Контейнер плеера -->
+    <div class="player-box">
+      <div id="player"></div>
+    </div>
+
+    <!-- Панель управления -->
+    <section class="controls-card">
+      <div class="presets">
+        <button type="button" data-preset="vod">MP4 видео</button>
+        <button type="button" data-preset="live">HLS поток</button>
+        <button type="button" data-preset="series">Сериал</button>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="themeSelect">Тема</label>
+          <select id="themeSelect">
+            <option value="cinema">Кино</option>
+            <option value="dark">Тёмная</option>
+            <option value="glass">Стекло</option>
+            <option value="light">Светлая</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="accentInput">Акцент</label>
+          <input type="text" id="accentInput" value="#ff1744">
+        </div>
+        <div class="field">
+          <label for="posterInput">Постер (URL)</label>
+          <input type="url" id="posterInput" placeholder="https://.../poster.jpg">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field" style="flex:2;">
+          <label for="srcInput">Ссылка на видео / поток</label>
+          <input type="url" id="srcInput" value="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4">
+        </div>
+        <div class="field" style="flex:1;">
+          <label for="typeSelect">Тип</label>
+          <select id="typeSelect">
+            <option value="mp4" selected>MP4</option>
+            <option value="hls">HLS</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <button type="button" id="loadBtn">Загрузить в плеер</button>
+        <button type="button" id="shortcutsBtn" class="ghost">Шпаргалка клавиш</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>Проект написан <a href="https://github.com/zloba010" target="_blank" rel="noopener">kizamia</a></p>
+  </footer>
+
+  <!-- Подключение плеера -->
+  <script src="player.js"></script>
+  <script>
+    // Данные для демо-сериала
+    const DEMO_SERIES = {
+      seasons: [
+        {
+          number: 1,
+          title: 'Сезон 1',
+          episodes: [
+            {
+              episode: 1,
+              title: 'Серия 1',
+              src: 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4',
+              type: 'mp4',
+            },
+            {
+              episode: 2,
+              title: 'Серия 2',
+              src: 'https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_1MB.mp4',
+              type: 'mp4',
+            },
+          ],
+        },
+        {
+          number: 2,
+          title: 'Сезон 2',
+          episodes: [
+            {
+              episode: 1,
+              title: 'Серия 1',
+              src: 'https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4',
+              type: 'mp4',
+            },
+            {
+              episode: 2,
+              title: 'Серия 2',
+              src: 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4',
+              type: 'mp4',
+            },
+          ],
+        },
+      ],
+    };
+
+    const $ = id => document.getElementById(id);
+    const srcInput = $('srcInput');
+    const typeSelect = $('typeSelect');
+    const themeSelect = $('themeSelect');
+    const accentInput = $('accentInput');
+    const posterInput = $('posterInput');
+
+    // Инициализация плеера
+    const player = new KizamiaPlayer('#player', {
+      src: srcInput.value.trim(),
+      type: typeSelect.value,
+      theme: themeSelect.value,
+      accent: accentInput.value.trim(),
+      autoplay: false,
+    });
+
+    let currentSeries = null;
+
+    function applyStyle() {
+      player.setTheme(themeSelect.value);
+      if (accentInput.value.trim()) player.setAccent(accentInput.value.trim());
+      if (posterInput.value.trim()) player.setPoster(posterInput.value.trim());
+      else if (!currentSeries) player.setPoster('');
+    }
+
+    function applyContent() {
+      if (currentSeries) {
+        player.setSeries(currentSeries, true);
+        return;
+      }
+      const src = srcInput.value.trim();
+      if (!src) return;
+      player.setSeries(null);
+      player.setSource(src, typeSelect.value, true);
+    }
+
+    $('loadBtn').addEventListener('click', () => {
+      applyContent();
+      applyStyle();
+    });
+
+    [srcInput, typeSelect].forEach(el => {
+      el.addEventListener('change', () => {
+        currentSeries = null;
+        applyContent();
+        applyStyle();
+      });
+    });
+
+    [themeSelect, accentInput, posterInput].forEach(el => {
+      el.addEventListener('change', () => {
+        applyStyle();
+      });
+    });
+
+    document.querySelectorAll('.presets button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        if (preset === 'vod') {
+          currentSeries = null;
+          srcInput.value = 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4';
+          typeSelect.value = 'mp4';
+          themeSelect.value = 'light';
+        } else if (preset === 'live') {
+          currentSeries = null;
+          srcInput.value = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+          typeSelect.value = 'hls';
+          themeSelect.value = 'cinema';
+        } else if (preset === 'series') {
+          currentSeries = DEMO_SERIES;
+          srcInput.value = DEMO_SERIES.seasons[0].episodes[0].src;
+          typeSelect.value = 'mp4';
+          themeSelect.value = 'cinema';
+        }
+        applyContent();
+        applyStyle();
+      });
+    });
+
+    $('shortcutsBtn').addEventListener('click', () => player.showShortcuts());
+
+    // Логирование событий для наглядности
+    player.on('play', () => console.log('▶ play'));
+    player.on('pause', () => console.log('⏸ pause'));
+    player.on('ended', () => console.log('⏹ ended'));
+    player.on('error', (e) => console.error('❌ error', e));
+    player.on('episodechange', (ep) => console.log('📺 episode', ep));
+  </script>
+</body>
+</html>
