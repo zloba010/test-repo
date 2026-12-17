@@ -8,6 +8,19 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <iframe src="https://zloba010.github.io/KizamiaWebPlayer/embed.html?src=https%3A%2F%2Ftest-streams.mux.dev%2Fx36xhzz%2Fx36xhzz.m3u8&type=hls&theme=glass&accent=%23ff1744" width="640" height="360" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="max-width:100%;border-radius:16px;border:0"></iframe>
+<link rel="stylesheet" href="https://zloba010.github.io/KizamiaWebPlayer/player.css">
+<div id="my-player" style="max-width:640px;"></div>
+<script src="https://zloba010.github.io/KizamiaWebPlayer/player.js"></script>
+<script>
+  const player = new KizamiaPlayer('#my-player', {
+  "src": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+  "type": "hls",
+  "theme": "glass",
+  "accent": "#ff1744"
+});
+  player.on('play', () => console.log('play'));
+  player.on('ended', () => console.log('ended'));
+  player.on('episodechange', (ep) => console.log('episode', ep));
+</script>
 </body>
 </html>
